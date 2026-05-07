@@ -1,65 +1,129 @@
-import Image from "next/image";
+import { Suspense } from 'react';
+import { apiFetch } from '@/lib/api';
+import type { ListingsResponse } from '@/lib/types';
+import ListingCard from './_components/ListingCard';
+import FilterSidebar from './_components/FilterSidebar';
+import Link from 'next/link';
 
-export default function Home() {
+interface HomeProps {
+  searchParams: Promise<Record<string, string | undefined>>;
+}
+
+async function ListingsGrid({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+  const params = new URLSearchParams();
+  const allowed = ['page', 'pageSize', 'priceMin', 'priceMax', 'location', 'size', 'status', 'keyword', 'sortBy'];
+  for (const key of allowed) {
+    if (searchParams[key]) params.set(key, searchParams[key]!);
+  }
+  if (!params.has('pageSize')) params.set('pageSize', '12');
+
+  const isDefaultArea = !searchParams['location'];
+
+  let data: ListingsResponse;
+  try {
+    data = await apiFetch<ListingsResponse>(`/api/houses?${params.toString()}`);
+  } catch {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-3">
+        <svg className="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+        <p className="text-gray-600 font-medium">Could not reach the server</p>
+        <p className="text-sm text-gray-400">Make sure the backend is running on port 5000, then refresh.</p>
+      </div>
+    );
+  }
+  const { listings, total, page, pageSize } = data;
+  const totalPages = Math.ceil(total / pageSize);
+
+  if (listings.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center space-y-2">
+        <svg className="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <p className="text-gray-500 font-medium">No listings found</p>
+        <p className="text-sm text-gray-400">Try adjusting your filters</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-gray-500">
+          {total} listing{total !== 1 ? 's' : ''}
+          {isDefaultArea ? ' around Addis Ababa' : ''}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        {listings.map(l => <ListingCard key={l._id} listing={l} />)}
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2 pt-4">
+          {page > 1 && (
+            <Link
+              href={`?${new URLSearchParams({ ...searchParams, page: String(page - 1) }).toString()}`}
+              className="btn-secondary"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              ← Prev
+            </Link>
+          )}
+          <span className="text-sm text-gray-600">Page {page} of {totalPages}</span>
+          {page < totalPages && (
+            <Link
+              href={`?${new URLSearchParams({ ...searchParams, page: String(page + 1) }).toString()}`}
+              className="btn-secondary"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              Next →
+            </Link>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      )}
+    </div>
+  );
+}
+
+export default async function HomePage({ searchParams }: HomeProps) {
+  const sp = await searchParams;
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Find your next home</h1>
+        <p className="text-gray-500 text-sm mt-1">
+          Rentals around Addis Ababa and beyond — browse, filter, and contact owners directly.
+        </p>
+      </div>
+
+      {/* Sidebar + grid layout */}
+      <div className="flex gap-6 items-start">
+        {/* Sidebar (includes mobile toggle) */}
+        <Suspense fallback={
+          <aside className="hidden lg:block w-64 shrink-0">
+            <div className="bg-white rounded-xl border border-gray-200 p-5 h-96 animate-pulse" />
+          </aside>
+        }>
+          <FilterSidebar />
+        </Suspense>
+
+        {/* Listings */}
+        <div className="flex-1 min-w-0">
+          <Suspense fallback={
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-64 bg-white rounded-xl animate-pulse border border-gray-100" />
+              ))}
+            </div>
+          }>
+            <ListingsGrid searchParams={sp} />
+          </Suspense>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -15,130 +15,130 @@ Full-stack implementation using Next.js (App Router, TypeScript) for the fronten
   - _Requirements: 11.1, 11.2, 11.4_
 
 - [ ] 2. Database models
-  - [~] 2.1 Create User Mongoose model (`backend/src/models/User.ts`)
+  - [x] 2.1 Create User Mongoose model (`backend/src/models/User.ts`)
     - Fields: name, email (unique), passwordHash, role (`"owner" | "renter"`), phone (optional), createdAt
     - _Requirements: 1.1, 1.4, 1.5_
 
-  - [~] 2.2 Create Listing Mongoose model (`backend/src/models/Listing.ts`)
+  - [x] 2.2 Create Listing Mongoose model (`backend/src/models/Listing.ts`)
     - Fields: title, description, price, locationName, latitude, longitude, size, images (string[]), ownerId (ref User), status (`"available" | "rented"`), createdAt, updatedAt
     - _Requirements: 3.1, 3.5, 6.1_
 
-  - [~] 2.3 Create Contact/Inquiry Mongoose model (`backend/src/models/Contact.ts`)
+  - [-] 2.3 Create Contact/Inquiry Mongoose model (`backend/src/models/Contact.ts`)
     - Fields: houseId (ref Listing), senderName, message, contactInfo, createdAt
     - _Requirements: 7.1_
 
 - [ ] 3. Auth service — registration and login
-  - [~] 3.1 Implement `POST /api/auth/register` route and controller
+  - [ ] 3.1 Implement `POST /api/auth/register` route and controller
     - Validate required fields (name, email, password, role); return 400 with field name on missing field
     - Return 409 if email already exists
     - Hash password with bcrypt before saving
     - Return signed JWT on success
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
 
-  - [~] 3.2 Write property test for registration uniqueness constraint
+  - [ ] 3.2 Write property test for registration uniqueness constraint
     - **Property: Registering the same email twice always yields a 409 on the second attempt**
     - **Validates: Requirements 1.2**
 
-  - [~] 3.3 Implement `POST /api/auth/login` route and controller
+  - [ ] 3.3 Implement `POST /api/auth/login` route and controller
     - Return 401 for unrecognised email or wrong password
     - Return signed JWT (payload: userId, role) on success
     - _Requirements: 2.1, 2.2_
 
-  - [~] 3.4 Implement `GET /api/auth/me` route
+  - [ ] 3.4 Implement `GET /api/auth/me` route
     - Require valid JWT in Authorization header; return 401 otherwise
     - Return user profile excluding passwordHash
     - _Requirements: 2.3, 2.4, 10.4_
 
-  - [~] 3.5 Write unit tests for auth controllers
+  - [ ] 3.5 Write unit tests for auth controllers
     - Test missing fields → 400, duplicate email → 409, bad credentials → 401, valid login → JWT
     - _Requirements: 1.2, 1.3, 2.1, 2.2_
 
 - [ ] 4. Auth middleware
-  - [~] 4.1 Create `authenticate` middleware (`backend/src/middleware/auth.ts`)
+  - [ ] 4.1 Create `authenticate` middleware (`backend/src/middleware/auth.ts`)
     - Verify JWT from Authorization header; attach `req.user` (id, role); return 401 if absent or invalid
     - _Requirements: 2.4, 10.2_
 
-  - [~] 4.2 Create `requireRole` middleware factory
+  - [ ] 4.2 Create `requireRole` middleware factory
     - Accept allowed roles array; return 403 if `req.user.role` not in list
     - _Requirements: 2.5, 3.3_
 
 - [ ] 5. Listing service — CRUD routes
-  - [~] 5.1 Implement `POST /api/houses` route and controller
+  - [ ] 5.1 Implement `POST /api/houses` route and controller
     - Require `authenticate` + `requireRole(["owner"])`
     - Validate all required fields including latitude/longitude; return 400 on missing/invalid
     - Set status to `"available"`, set ownerId from JWT, set createdAt
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 8.2_
 
-  - [~] 5.2 Implement `GET /api/houses` route with search and pagination
+  - [ ] 5.2 Implement `GET /api/houses` route with search and pagination
     - Support query params: page, pageSize, priceMin, priceMax, location (case-insensitive), size, status, keyword (title/description, case-insensitive), sortBy (`"price"` | `"newest"`)
     - Return paginated results
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-  - [~] 5.3 Write property tests for search filtering
+  - [ ] 5.3 Write property tests for search filtering
     - **Property: A listing outside the price range never appears in filtered results**
     - **Property: Keyword search always returns listings whose title or description contains the keyword (case-insensitive)**
     - **Validates: Requirements 4.2, 4.6**
 
-  - [~] 5.4 Implement `GET /api/houses/:id` route
+  - [ ] 5.4 Implement `GET /api/houses/:id` route
     - Return full listing with owner contact info (name, phone); return 404 for unknown id
     - _Requirements: 4.8, 4.9_
 
-  - [~] 5.5 Implement `PUT /api/houses/:id` route
+  - [ ] 5.5 Implement `PUT /api/houses/:id` route
     - Require `authenticate` + `requireRole(["owner"])`
     - Return 403 if ownerId ≠ req.user.id; return 404 for unknown id
     - Update provided fields and set updatedAt
     - _Requirements: 5.1, 5.2, 5.5_
 
-  - [~] 5.6 Implement `DELETE /api/houses/:id` route
+  - [ ] 5.6 Implement `DELETE /api/houses/:id` route
     - Require `authenticate` + `requireRole(["owner"])`
     - Return 403 if ownerId ≠ req.user.id; return 404 for unknown id
     - Permanently remove listing
     - _Requirements: 5.3, 5.4, 5.5_
 
-  - [~] 5.7 Implement `PATCH /api/houses/:id/status` route
+  - [ ] 5.7 Implement `PATCH /api/houses/:id/status` route
     - Require `authenticate` + `requireRole(["owner"])`
     - Validate status is `"available"` or `"rented"`; return 400 otherwise
     - Return 403 if not owner; return 404 for unknown id
     - Update status and updatedAt
     - _Requirements: 6.1, 6.2, 6.3_
 
-  - [~] 5.8 Write unit tests for listing CRUD and status routes
+  - [ ] 5.8 Write unit tests for listing CRUD and status routes
     - Test ownership enforcement (403), missing fields (400), unknown id (404), valid update
     - _Requirements: 5.1–5.5, 6.1–6.3_
 
 - [ ] 6. Contact service routes
-  - [~] 6.1 Implement `POST /api/contact` route and controller
+  - [ ] 6.1 Implement `POST /api/contact` route and controller
     - Validate houseId, senderName, message, contactInfo; return 400 on missing field
     - Persist inquiry; return 201
     - _Requirements: 7.1, 7.2_
 
-  - [~] 6.2 Implement `GET /api/contact/:houseId` route
+  - [ ] 6.2 Implement `GET /api/contact/:houseId` route
     - Require `authenticate` + `requireRole(["owner"])`
     - Verify requesting owner owns the listing; return 403 otherwise
     - Return all inquiries for that listing
     - _Requirements: 7.3, 7.4_
 
-  - [~] 6.3 Write unit tests for contact routes
+  - [ ] 6.3 Write unit tests for contact routes
     - Test missing fields → 400, wrong owner → 403, valid submission → 201
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
 
-- [~] 7. Security and CORS configuration
+- [ ] 7. Security and CORS configuration
   - Configure CORS in `backend/src/index.ts` restricted to the origin from env config
   - Add input sanitization middleware (strip/escape unexpected fields) before route handlers
   - Confirm passwordHash is never included in any JSON response (use `.select("-passwordHash")` or response DTOs)
   - _Requirements: 10.1, 10.3, 10.4_
 
-- [~] 8. Checkpoint — backend
+- [ ] 8. Checkpoint — backend
   - Ensure all backend tests pass, ask the user if questions arise.
 
-- [~] 9. Frontend environment and API client
+- [ ] 9. Frontend environment and API client
   - Add `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_GOOGLE_MAPS_KEY` to `.env.local.example`
   - Create `lib/api.ts` — typed fetch wrapper that reads `NEXT_PUBLIC_API_URL` and attaches JWT from cookie/memory
   - Create `lib/auth.ts` — helpers for storing/reading JWT in an httpOnly cookie (via API route) or in-memory; never localStorage
   - _Requirements: 10.5, 11.3, 8.3_
 
 - [ ] 10. Auth context and route protection
-  - [~] 10.1 Create `context/AuthContext.tsx`
+  - [ ] 10.1 Create `context/AuthContext.tsx`
     - Provide `user`, `login()`, `logout()`, `register()` to the component tree
     - On mount, call `GET /api/auth/me` to rehydrate session
     - _Requirements: 2.3, 9.7_
